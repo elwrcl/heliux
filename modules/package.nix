@@ -50,10 +50,6 @@
   systemd,
   vulkan-loader,
   wayland,
-  widevine-cdm,
-  # bundle the "proprietary" Widevine CDM so DRM streaming ( Netflix, HBO, ..)
-  # Requires `nixpkgs.config.allowUnfree = true` in the consuming config.
-  enableWidevine ? false,
   version,
   src,
 }:
@@ -67,7 +63,6 @@ let
 
   # Chromium flags applied on all platforms to disable update machinery.
   commonFlags = [
-    "--disable-component-update"
     "--simulate-outdated-no-au='Tue, 31 Dec 2099 23:59:59 GMT'"
     "--check-for-update-interval=0"
     "--no-first-run"
@@ -176,9 +171,6 @@ stdenv.mkDerivation {
 
         mkdir -p $out/bin $out/opt/helium
         cp -r * $out/opt/helium
-        ${lib.optionalString enableWidevine ''
-          cp -r ${widevine-cdm}/share/google/chrome/WidevineCdm $out/opt/helium/WidevineCdm
-        ''}
         makeWrapper $out/opt/helium/helium $out/bin/helium \
           --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath linuxRuntimeLibs}" \
           --add-flags "--ozone-platform-hint=auto" \
@@ -222,7 +214,6 @@ stdenv.mkDerivation {
 
   passthru = {
     inherit enabledFeatures;
-    widevineCdmSubdir = if enableWidevine then "opt/helium/WidevineCdm" else null;
   };
 
   meta = {

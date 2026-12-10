@@ -1,8 +1,7 @@
 # heliux
 
 Nix flake for the [Helium browser](https://helium.computer/), with NixOS and
-home-manager modules for declarative extension, policy and settings management —
-plus an optional bundled Widevine CDM so DRM-protected streaming works.
+home-manager modules for declarative extension, policy and settings management.
 
 > [!NOTE]
 > Only `x86_64-linux` is actively tested.
@@ -14,8 +13,7 @@ plus an optional bundled Widevine CDM so DRM-protected streaming works.
 ## What this adds on top of upstream
 
 - Tracks current Helium releases, updated daily by GitHub Actions.
-- An `enableWidevine` build flag and a ready-made `helium-widevine` package, so
-  Netflix, HBO and other DRM sites play.
+- NixOS and home-manager modules.
 
 ## Quick start
 
@@ -25,40 +23,12 @@ nix run github:elwrcl/heliux
 
 ## DRM / Widevine
 
-Helium is compiled with ***Widevine*** support but upstream ships no CDM library,
-and the wrapper passes `--disable-component-update`, so the component updater can
-never fetch one at runtime. The result is that DRM playback silently fails.
+Helium handles this itself since 0.23.1: when a site asks for Widevine, it asks
+for your permission, downloads the CDM and then asks per site. Nothing needs to
+be configured here. The settings live under protected content.
 
-Supplying the CDM takes two steps, and the second one is easy to miss. Helium is
-built with `enable_widevine` but *without* `bundle_widevine_cdm`, so it never
-looks beside its own binary for a CDM — dropping the library into the package is
-not enough by itself. The only location it consults at startup is the hint file
-the component updater would normally leave in the user data dir:
-
-```
-~/.config/net.imput.helium/WidevineCdm/latest-component-updated-widevine-cdm
-```
-
-So `helium-widevine` pins the CDM in the store, and the home-manager module
-writes that hint file pointing at it. The update machinery stays off — the hint
-file is read directly at startup and does not depend on the updater:
-
-```nix
-programs.helium.package = helium.packages.${system}.helium-widevine;
-```
-
-Switching the package back to plain `helium` removes the hint file again, but
-only when it points into the Nix store; a hint left by a real component update
-is not touched.
-
-The CDM is proprietary, so this output requires `allowUnfree`. Plain `helium` is
-unchanged and stays free-software only.
-
-> [!NOTE]
-> The hint file is written by the home-manager module, so `helium-widevine` on
-> its own — installed with `nix profile` or `environment.systemPackages` — still
-> will not play DRM. Check with `helium://components`, or from the console:
-> `navigator.requestMediaKeySystemAccess('com.widevine.alpha', [{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}]}])`
+The old `helium-widevine` output is now an alias of `helium` and will be removed
+later.
 
 ## NixOS + home-manager
 
@@ -97,9 +67,6 @@ Then configure it:
     programs.helium = {
       enable = true;
       defaultBrowser = true;
-
-      # Bundled Widevine CDM, for DRM streaming
-      package = helium.packages.${pkgs.system}.helium-widevine;
 
       extensions = [
         # uBlock Origin
@@ -289,7 +256,7 @@ you still run `nix flake update helium` and rebuild.
 | Output                              | Description                          |
 | ----------------------------------- | ------------------------------------ |
 | `packages.<system>.helium`          | Helium browser package               |
-| `packages.<system>.helium-widevine` | Helium with the Widevine CDM bundled |
+| `packages.<system>.helium-widevine` | Deprecated alias of `helium`       |
 | `apps.<system>.helium`              | `nix run` entry point                |
 | `homeModules.helium`                | home-manager module                  |
 | `nixosModules.helium`               | nixos module                         |

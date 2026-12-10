@@ -101,14 +101,6 @@ let
   }
   // cfg.extraPolicies;
   userDataDir = "${config.xdg.configHome}/net.imput.helium";
-  widevineCdm =
-    let
-      subdir = cfg.package.widevineCdmSubdir or null;
-    in
-    if subdir == null then null else "${cfg.package}/${subdir}";
-
-  widevineHintFile = "${userDataDir}/WidevineCdm/latest-component-updated-widevine-cdm";
-
   extensionRoot = "${config.xdg.dataHome}/helium/extensions";
   loadExtensionFlag =
     if resolvedExtensions != [ ] then
@@ -136,10 +128,7 @@ let
     postBuild = ''
       wrapProgram $out/bin/helium \
         ${lib.concatMapStringsSep " \\\n        " (f: "--add-flags ${lib.escapeShellArg f}") (
-          [
-            "--disable-component-update"
-          ]
-          ++ lib.optional cfg.allowFileAccessFromFiles "--allow-file-access-from-files"
+          lib.optional cfg.allowFileAccessFromFiles "--allow-file-access-from-files"
           ++ loadExtensionFlag
           ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
             "--ozone-platform-hint=auto"
@@ -322,22 +311,6 @@ in
           else
             ''
               run rm -rf ${lib.escapeShellArg extensionRoot}
-            ''
-        );
-
-        heliumWidevine = lib.hm.dag.entryAfter [ "writeBoundary" ] (
-          if widevineCdm != null then
-            ''
-              run ${lib.getExe' pkgs.coreutils "install"} -Dm644 \
-                ${pkgs.writeText "helium-widevine-cdm-hint" (builtins.toJSON { Path = widevineCdm; })} \
-                ${lib.escapeShellArg widevineHintFile}
-            ''
-          else
-            ''
-              if [ -f ${lib.escapeShellArg widevineHintFile} ] \
-                 && grep -q '"/nix/store/' ${lib.escapeShellArg widevineHintFile}; then
-                run rm -f ${lib.escapeShellArg widevineHintFile}
-              fi
             ''
         );
 

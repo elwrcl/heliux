@@ -14,11 +14,6 @@
 
       helium = pkgs.callPackage ./package.nix { inherit version src; };
 
-      # same build with the proprietary Widevine CDM bundled, so DRM-protected
-      # streaming works out of the box. Kept as a separate output rather than a
-      # default so the plain `helium` package stays free-software only.
-      helium-widevine = helium.override { enableWidevine = true; };
-
       app = {
         type = "app";
         program = "${helium}/bin/helium";
@@ -37,7 +32,10 @@
         default = helium;
         inherit helium;
       }
-      // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux { inherit helium-widevine; };
+      // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        # Kept so existing configs don't break; Helium installs Widevine itself.
+        helium-widevine = helium;
+      };
 
       apps = {
         default = app;
