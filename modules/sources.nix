@@ -1,7 +1,7 @@
 {
   versions = {
     linux = "0.23.4.1";
-    darwin = "0.23.3.1";
+    darwin = "0.23.4.1";
   };
 
   srcs = {
@@ -15,11 +15,11 @@
     };
     x86_64-darwin = versions: {
       url = "https://github.com/imputnet/helium-macos/releases/download/${versions.darwin}/helium_${versions.darwin}_x86_64-macos.dmg";
-      hash = "sha256-4dweifI34MJvGBIB87q2dTN3T0tt7mn09gqtSYm5e5U=";
+      hash = "sha256-+CTsztM1C2XffCoh4iWaY0GNz8xAl6ZwjOuZvghkjkE=";
     };
     aarch64-darwin = versions: {
       url = "https://github.com/imputnet/helium-macos/releases/download/${versions.darwin}/helium_${versions.darwin}_arm64-macos.dmg";
-      hash = "sha256-JTebfbuRZbGmS/sUOHMWuFYq+Uext/6jQTu697QuQ6k=";
+      hash = "sha256-WM+nPeldCg7oQ2gHl7qpOBm9guM9/0CiZhYvVQ74Uzc=";
     };
   };
 }
